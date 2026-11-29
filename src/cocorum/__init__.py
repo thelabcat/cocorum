@@ -90,14 +90,14 @@ import requests
 
 # Make all submodules available from base name
 from . import (
-    chatapi,
-    servicephp,
-    uploadphp,
-    scraping,
     accountapi,
+    chatapi,
     jsonhandles,
-    utils,
+    scraping,
+    servicephp,
     static,
+    uploadphp,
+    utils,
 )
 
 from .jsonhandles import JSONObj, JSONUserAction
@@ -272,7 +272,9 @@ class Livestream:
 
     def __repr__(self) -> str:
         """String to represent this object"""
-        return f"{type(self).__name__}(title=\"{self.title}\", stream_id={self.stream_id})"
+        return (
+            f'{type(self).__name__}(title="{self.title}", stream_id={self.stream_id})'
+        )
 
     def __getitem__(self, key: str):
         """Return a key from the JSON, refreshing if necessary
@@ -283,10 +285,7 @@ class Livestream:
 
         # The livestream has not disappeared from the API listing,
         # and the key requested is not a value that doesn't change,
-        if (
-            (not self.is_disappeared)
-            and (key not in static.StaticAPIEndpoints.stream)
-        ):
+        if (not self.is_disappeared) and (key not in static.StaticAPIEndpoints.stream):
             # Make sure the data is not stale
             self.api.check_refresh()
 
@@ -406,7 +405,9 @@ class ChatMessage(JSONUserAction):
 
     def __repr__(self) -> str:
         """String to represent this object"""
-        return f"{type(self).__name__}(username='{self.username}', text=\"{self.text}\")"
+        return (
+            f"{type(self).__name__}(username='{self.username}', text=\"{self.text}\")"
+        )
 
     @property
     def text(self) -> str:
@@ -700,7 +701,8 @@ class RumbleAPI:
 
         api_url = str(api_url)
         self._rumbot_mode: bool = rumbot_mode or api_url.endswith(
-            static.URI.rumbot_suffix)
+            static.URI.rumbot_suffix
+        )
         """Does the api_url points to an instance of VapinGamers' RUM Live Alerts?"""
 
         self.last_refresh_time: float = 0
@@ -753,8 +755,7 @@ class RumbleAPI:
             return
 
         self.__api_url = url
-        self._rumbot_mode: bool = url.endswith(
-            static.URI.rumbot_suffix)
+        self._rumbot_mode: bool = url.endswith(static.URI.rumbot_suffix)
         self.refresh()
 
     def __getitem__(self, key: str):
@@ -798,8 +799,7 @@ class RumbleAPI:
             self.__unpad_jsondata()
 
         # Remove livestream references that are no longer listed
-        listed_ids = [jsondata["id"]
-                      for jsondata in self._jsondata["livestreams"]]
+        listed_ids = [jsondata["id"] for jsondata in self._jsondata["livestreams"]]
         for stream_id in self.__livestreams.copy():
             if stream_id not in listed_ids:
                 self.__livestreams[stream_id].is_disappeared = True
@@ -1002,7 +1002,8 @@ class RumbleAPI:
         # This endpoint does not exist in the RUM Live Alerts LS API
         if self._rumbot_mode:
             warnings.warn(
-                "RUM Live Alerts does not pass gifted subscriptions in its LS API passthrough. This will always be None.")
+                "RUM Live Alerts does not pass gifted subscriptions in its LS API passthrough. This will always be None."
+            )
             return None
 
         return GiftedSub(self["latest_gifted_sub"])
@@ -1014,7 +1015,8 @@ class RumbleAPI:
         # This endpoint does not exist in the RUM Live Alerts LS API
         if self._rumbot_mode:
             warnings.warn(
-                "RUM Live Alerts does not pass gifted subscriptions in its LS API passthrough. This will always be an empty list.")
+                "RUM Live Alerts does not pass gifted subscriptions in its LS API passthrough. This will always be an empty list."
+            )
             return []
 
         return [GiftedSub(jsondata) for jsondata in self["recent_gifted_subs"]]
