@@ -328,6 +328,13 @@ class Livestream:
         return self["is_live"] and not self.is_disappeared
 
     @property
+    def scheduled_on(self) -> float:
+        """When the stream is scheduled to start in seconds since the Epoch UTC, or created_on if not scheduled"""
+        if self["scheduled_on"]:
+            return utils.parse_timestamp(self["scheduled_on"])
+        return self.created_on
+
+    @property
     def visibility(self) -> str:
         """Is the stream public, unlisted, or private?"""
         return self["visibility"]
@@ -337,6 +344,16 @@ class Livestream:
         """A list of our categories"""
         data = self["categories"].copy().values()
         return [StreamCategory(jsondata_block) for jsondata_block in data]
+
+    @property
+    def server_url(self) -> str:
+        """The ingest server to stream to"""
+        return self["server_url"]
+
+    @property
+    def stream_key(self) -> str:
+        """The key to use for this stream on the streaming ingest server"""
+        return self["stream_key"]
 
     @property
     def likes(self) -> int:
