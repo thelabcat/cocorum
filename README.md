@@ -1,6 +1,6 @@
 <h1><img src="https://raw.githubusercontent.com/thelabcat/cocorum/master/src/docs/assets/cocorum_icon.png" alt="" width="64"/> Cocorum: Rumble Live Stream API Python Wrapper</h1>
 
-A Python wrapper for the Rumble Live Stream API v1.0 (beta), with some quality of life additions, such as:
+A Python wrapper for the Rumble Live Stream API (as it was documented on November 20th, 2025), with some quality of life additions, such as:
 
 - Implementing a cache of the API data with an automatic time to live enforcer. If the stored API data is older than `refresh_rate` (and you are querying an endpoint that can actually change over time), the wrapper will automatically refresh in the background before handing you the fresh endpoint data.
 - All timespamps are parsed to seconds since Epoch, UTC timezone.
@@ -12,7 +12,7 @@ I recommend taking a gander at [the full documentation](https://thelabcat.github
 
 ## Official Live Stream API
 
-`RumbleAPI` (the main class in the `cocorum` package) relies on the Rumble Live Stream API alone. [Rumble's Live Stream API help page](https://rumblefaq.groovehq.com/help/how-to-use-rumble-s-live-stream-api) says that, for now, users have "full reign" on using and implementing the Rumble Live Stream API however they want, so this part of the library is in the clear for the forseeable future.
+`RumbleAPI` (the main class in the `cocorum` package) relies on the Rumble Live Stream API alone. [Rumble's Live Stream API help page](https://rumble.support/en/help/how-to-use-rumble-s-live-stream-api) says that, for now, users have "full reign" on using and implementing the Rumble Live Stream API however they want, so this part of the library is in the clear for the forseeable future.
 
 For the most part, attributes that are not added features have the same name as the direct JSON counterparts, with the exception of adding prefixes to some things that have the same name in the JSON as Python builtin functions. For example, thing/id in JSON is thing.thing_id in this Python wrapper.
 

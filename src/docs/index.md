@@ -1,6 +1,6 @@
 <h1><img src="https://raw.githubusercontent.com/thelabcat/cocorum/master/src/docs/assets/cocorum_icon.png" alt="" width="64"/> Cocorum: Rumble Live Stream API Python Wrapper</h1>
 
-A Python wrapper for the Rumble Live Stream API v1.0 (beta), with some quality of life additions, such as:
+A Python wrapper for the Rumble Live Stream API, with some quality of life additions, such as:
 
 - Automatic refresh when past the refresh_rate delay when querying any non_static property.
 - All timespamps are parsed to seconds since Epoch, UTC timezone.
@@ -8,7 +8,7 @@ A Python wrapper for the Rumble Live Stream API v1.0 (beta), with some quality o
 
 ## Rumble Terms of Service status
 
-As for `cocorum` toplevel module, `cocorum.static`, and most of `cocorum.utils`, [Rumble's Live Stream API help page](https://rumblefaq.groovehq.com/help/how-to-use-rumble-s-live-stream-api) says that, for now, users have "full reign" on using and implementing the Rumble Live Stream API however they want. However, [Rumble's Terms of Service](https://rumble.com/s/terms) prohibit "any form of automated software to interact with or access the Rumble Site ... without the prior written permission of Rumble." They prohibit "systematic retrieval of data or Content ... to create or compile ... a collection, compilation, library, database or directory." They also prohibit harvesting information about chat and forum users. The network functions in `cocorum.utils` and the entirety of the rest of the library fit this description. I just discovered this recently, so shortly after publishing this update, I will be requesting said written permission, and will update the library according to their reply.
+As for `cocorum` toplevel module, `cocorum.static`, and most of `cocorum.utils`, [Rumble's Live Stream API help page](https://rumble.support/en/help/how-to-use-rumble-s-live-stream-api) says that, for now, users have "full reign" on using and implementing the Rumble Live Stream API however they want. However, [Rumble's Terms of Service](https://rumble.com/s/terms) prohibit "any form of automated software to interact with or access the Rumble Site ... without the prior written permission of Rumble." They prohibit "systematic retrieval of data or Content ... to create or compile ... a collection, compilation, library, database or directory." They also prohibit harvesting information about chat and forum users. The network functions in `cocorum.utils` and the entirety of the rest of the library fit this description. I just discovered this recently, so shortly after publishing this update, I will be requesting said written permission, and will update the library according to their reply.
 
 ### Even if Rumble says yes...
 

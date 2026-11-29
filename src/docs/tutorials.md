@@ -1,7 +1,7 @@
 # Tutorials
 
 ## Reading chat using the Rumble Live Stream API wrapper
-Class `cocorum.RumbleAPI` is the wrapper for [the Rumble Live Stream API](https://rumblefaq.groovehq.com/help/how-to-use-rumble-s-live-stream-api); the API Rumble has published for the public to use, furthermore referenced as the RLS API. To get started with it, you will first need an API "key" from Rumble (really it's a static URL with a key as a parameter, but you don't need to worry about that). You can get that URL with key [here](https://rumble.com/account/livestream-api).
+Class `cocorum.RumbleAPI` is the wrapper for [the Rumble Live Stream API](https://rumble.support/en/help/how-to-use-rumble-s-live-stream-api); the API Rumble has published for the public to use, furthermore referenced as the RLS API. To get started with it, you will first need an API "key" from Rumble (really it's a static URL with a key as a parameter, but you don't need to worry about that). You can get that URL with key [here](https://rumble.com/account/livestream-api).
 
 The recommended way to handle most API keys is an environment variable, but since there's a good chance you could be handling multiple API keys on the same machine, I don't recommend this. Whatever you do, DO NOT HARDCODE IT! You can use [dotenv](https://pypi.org/project/dotenv/) to load it, or whatever method you prefer, but make sure that you do not accidentally distribute it. If you are using Git, you can add the filename to your repository's .gitignore file. All the code here will assume you have loaded your URL with key, and assigned it to `API_URL`.
 
