@@ -140,14 +140,14 @@
 
 <h1><img src="https://raw.githubusercontent.com/thelabcat/cocorum/master/src/docs/assets/cocorum_icon.png" alt="" width="64"/> Cocorum: Rumble Live Stream API Python Wrapper</h1>
 
-<p>A Python wrapper for the Rumble Live Stream API v1.0 (beta), with some quality of life additions, such as:</p>
+<p>A Python wrapper for the Rumble Live Stream API, with some quality of life additions, such as:</p>
 <ul>
 <li>Automatic refresh when past the refresh_rate delay when querying any non_static property.</li>
 <li>All timespamps are parsed to seconds since Epoch, UTC timezone.</li>
 <li>Chat has new_messages and new_rants properties that return only messages and rants since the last time they were read.</li>
 </ul>
 <h2 id="rumble-terms-of-service-status">Rumble Terms of Service status</h2>
-<p>As for <code>cocorum</code> toplevel module, <code>cocorum.static</code>, and most of <code>cocorum.utils</code>, <a href="https://rumblefaq.groovehq.com/help/how-to-use-rumble-s-live-stream-api">Rumble's Live Stream API help page</a> says that, for now, users have "full reign" on using and implementing the Rumble Live Stream API however they want. However, <a href="https://rumble.com/s/terms">Rumble's Terms of Service</a> prohibit "any form of automated software to interact with or access the Rumble Site ... without the prior written permission of Rumble." They prohibit "systematic retrieval of data or Content ... to create or compile ... a collection, compilation, library, database or directory." They also prohibit harvesting information about chat and forum users. The network functions in <code>cocorum.utils</code> and the entirety of the rest of the library fit this description. I just discovered this recently, so shortly after publishing this update, I will be requesting said written permission, and will update the library according to their reply.</p>
+<p>As for <code>cocorum</code> toplevel module, <code>cocorum.static</code>, and most of <code>cocorum.utils</code>, <a href="https://rumble.support/en/help/how-to-use-rumble-s-live-stream-api">Rumble's Live Stream API help page</a> says that, for now, users have "full reign" on using and implementing the Rumble Live Stream API however they want. However, <a href="https://rumble.com/s/terms">Rumble's Terms of Service</a> prohibit "any form of automated software to interact with or access the Rumble Site ... without the prior written permission of Rumble." They prohibit "systematic retrieval of data or Content ... to create or compile ... a collection, compilation, library, database or directory." They also prohibit harvesting information about chat and forum users. The network functions in <code>cocorum.utils</code> and the entirety of the rest of the library fit this description. I just discovered this recently, so shortly after publishing this update, I will be requesting said written permission, and will update the library according to their reply.</p>
 <h3 id="even-if-rumble-says-yes">Even if Rumble says yes...</h3>
 <ul>
 <li>Use this library only on your own account or channel, or on streams you moderate.</li>
@@ -237,5 +237,5 @@
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-11-24 19:17:14.837570+00:00
+Build Date UTC : 2026-11-29 18:12:32.567956+00:00
 -->
