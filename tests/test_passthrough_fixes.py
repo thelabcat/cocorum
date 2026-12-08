@@ -32,6 +32,7 @@ from cocorum.basehandles import BaseUser
 from cocorum.chatapi import ChatAPI, Message
 from cocorum.scraping import Scraper
 from cocorum.servicephp import ServicePHP
+from cocorum.uploadphp import UploadPHP
 
 
 class StubUser(BaseUser):
@@ -194,6 +195,64 @@ class SharedScraperTests(unittest.TestCase):
         lookup.assert_called_once_with("otheruser")
         servicephp.unmute_user.assert_called_once_with(42)
         self.assertEqual(net.attempts, [])
+
+
+class UploadPHPSharedScraperTests(unittest.TestCase):
+    def test_uploadphp_uses_the_servicephp_scraper(self):
+        with NoNetwork() as net:
+            servicephp = ServicePHP(username="someuser")
+            # UploadPHP.__init__ scrapes channels and categories, so stub those
+            with patch.object(
+                Scraper, "get_channels", return_value=[]
+            ) as channels, patch.object(
+                Scraper, "get_categories", return_value=({}, {})
+            ) as categories:
+                upload = UploadPHP(servicephp)
+
+        channels.assert_called_once_with()
+        categories.assert_called_once_with()
+        self.assertIsInstance(upload.scraper, Scraper)
+        self.assertIs(upload.scraper, servicephp.scraper)
+        self.assertEqual(net.attempts, [])
+
+
+class MuteRequiresVideoTests(unittest.TestCase):
+    def setUp(self):
+        self.servicephp = ServicePHP(username="someuser")
+        self.servicephp.sphp_request = Mock()
+
+    def test_mute_user_raises_when_single_video_mute_has_no_video(self):
+        with self.assertRaises(ValueError):
+            self.servicephp.mute_user("someuser")
+
+        self.servicephp.sphp_request.assert_not_called()
+
+    def test_mute_user_allows_total_mute_without_video(self):
+        self.servicephp.mute_user("someuser", total=True)
+        self.servicephp.sphp_request.assert_called_once()
+
+    def test_mute_user_allows_single_video_mute_with_video(self):
+        self.servicephp.mute_user("someuser", video=12345)
+        self.servicephp.sphp_request.assert_called_once()
+
+    def test_baseuser_mute_without_video_raises(self):
+        user = StubUser("otheruser", self.servicephp)
+        with self.assertRaises(ValueError):
+            user.mute()
+
+        self.servicephp.sphp_request.assert_not_called()
+
+    def test_chatapi_mute_user_passes_stream_id_and_does_not_raise(self):
+        chat = ChatAPI.__new__(ChatAPI)
+        chat.servicephp = self.servicephp
+        chat.stream_id = "abc"
+
+        with patch.object(ChatAPI, "logged_in", True):
+            chat.mute_user("otheruser")
+
+        self.servicephp.sphp_request.assert_called_once()
+        data = self.servicephp.sphp_request.call_args.kwargs["data"]
+        self.assertIsNotNone(data["video"])
 
 
 if __name__ == "__main__":

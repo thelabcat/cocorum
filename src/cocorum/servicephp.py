@@ -701,7 +701,13 @@ class ServicePHP:
                 Defaults to None, mute permanently.
             total (bool): Is this a mute across all videos?
                 Defaults to False, requires video if False.
+
+        Raises:
+            ValueError: total is False and no video was given.
         """
+
+        if not total and video is None:
+            raise ValueError("A video is required to mute on a single video")
 
         self.sphp_request(
             "moderation.mute",

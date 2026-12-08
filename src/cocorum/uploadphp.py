@@ -115,6 +115,11 @@ class UploadPHP:
         """String to represent this object"""
         return f"{type(self).__name__}(<{self.servicephp.username}>)"
 
+    @property
+    def scraper(self) -> scraping.Scraper:
+        """A scraper to get miscellaneous data we need"""
+        return self.servicephp.scraper
+
     def __init__(self, servicephp: ServicePHP):
         """Upload videos to Rumble.
 
@@ -124,9 +129,6 @@ class UploadPHP:
 
         self.servicephp: ServicePHP = servicephp
         """A ServicePHP instance to authenticate with"""
-
-        self.scraper: scraping.Scraper = scraping.Scraper(self.servicephp)
-        """A scraper to get miscellaneous data we need"""
 
         self.channels: list[scraping.HTMLChannel] = self.scraper.get_channels()
         """List of channels we can optionally use for upload"""
