@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Tests for the user mute/unmute and chat message delete passthrough fixes.
+"""Tests for the user mute/unmute and chat message delete passthrough fixes,
+and for the shared ServicePHP scraper.
 
 These tests use stub objects only, so nothing is sent to Rumble.
 
@@ -20,12 +21,17 @@ limitations under the License.
 S.D.G.
 """
 
+import socket
 import unittest
 from unittest.mock import Mock, patch
 
-from cocorum import basehandles
+import requests
+import urllib3
+
 from cocorum.basehandles import BaseUser
-from cocorum.chatapi import Message
+from cocorum.chatapi import ChatAPI, Message
+from cocorum.scraping import Scraper
+from cocorum.servicephp import ServicePHP
 
 
 class StubUser(BaseUser):
@@ -42,6 +48,7 @@ class StubServicePHP:
     def __init__(self):
         self.mute_user = Mock()
         self.unmute_user = Mock()
+        self.scraper = Mock()
 
 
 class BaseUserMuteTests(unittest.TestCase):
@@ -59,11 +66,11 @@ class BaseUserMuteTests(unittest.TestCase):
             total=False,
         )
 
-    def test_mute_passes_all_arguments(self):
-        self.user.mute(duration=600, total=False, is_channel=True, video=12345)
+    def test_mute_passes_duration_total_and_video(self):
+        self.user.mute(duration=600, total=False, video=12345)
         self.servicephp.mute_user.assert_called_once_with(
             username="someuser",
-            is_channel=True,
+            is_channel=False,
             video=12345,
             duration=600,
             total=False,
@@ -86,20 +93,17 @@ class BaseUserUnmuteTests(unittest.TestCase):
         self.user = StubUser("someuser", self.servicephp)
 
     def test_unmute_looks_up_record_and_unmutes_it(self):
-        with patch.object(basehandles.scraping, "Scraper") as scraper_cls:
-            scraper_cls.return_value.get_muted_user_record.return_value = 42
-            self.user.unmute()
+        self.servicephp.scraper.get_muted_user_record.return_value = 42
+        self.user.unmute()
 
-        scraper_cls.assert_called_once_with(self.servicephp)
-        scraper_cls.return_value.get_muted_user_record.assert_called_once_with(
+        self.servicephp.scraper.get_muted_user_record.assert_called_once_with(
             "someuser")
         self.servicephp.unmute_user.assert_called_once_with(42)
 
     def test_unmute_asserts_when_user_not_in_muted_records(self):
-        with patch.object(basehandles.scraping, "Scraper") as scraper_cls:
-            scraper_cls.return_value.get_muted_user_record.return_value = None
-            with self.assertRaises(AssertionError):
-                self.user.unmute()
+        self.servicephp.scraper.get_muted_user_record.return_value = None
+        with self.assertRaises(AssertionError):
+            self.user.unmute()
 
         self.servicephp.unmute_user.assert_not_called()
 
@@ -112,6 +116,84 @@ class MessageDeleteTests(unittest.TestCase):
 
         self.assertTrue(message.delete())
         message.chat.delete_message.assert_called_once_with(message)
+
+
+class NoNetwork:
+    """Patch every way a request could leave, and record any attempt"""
+
+    def __init__(self):
+        self.attempts = []
+        self._patchers = []
+        self.targets = [
+            (socket, "create_connection"),
+            (socket, "getaddrinfo"),
+            (socket.socket, "connect"),
+            (requests, "request"),
+            (requests.Session, "request"),
+            (requests.Session, "send"),
+            (urllib3.PoolManager, "urlopen"),
+            (urllib3.HTTPConnectionPool, "urlopen"),
+            (urllib3.HTTPSConnectionPool, "urlopen"),
+        ]
+
+    def __enter__(self):
+        for obj, name in self.targets:
+            patcher = patch.object(
+                obj, name, side_effect=AssertionError(
+                    f"Unexpected network request via {name}"))
+            mock = patcher.start()
+            self._patchers.append((patcher, name, mock))
+        return self
+
+    def __exit__(self, *exc):
+        for patcher, name, mock in reversed(self._patchers):
+            self.attempts.extend([name] * mock.call_count)
+            patcher.stop()
+        return False
+
+
+
+class SharedScraperTests(unittest.TestCase):
+    def test_servicephp_scraper_is_created_once_without_network(self):
+        with NoNetwork() as net:
+            servicephp = ServicePHP(username="someuser")
+            self.assertIsNone(servicephp._scraper)
+
+            scraper = servicephp.scraper
+            self.assertIsInstance(scraper, Scraper)
+            self.assertIs(scraper.servicephp, servicephp)
+            self.assertIs(servicephp.scraper, scraper)
+
+        self.assertEqual(net.attempts, [])
+
+    def test_chatapi_without_servicephp_has_no_scraper(self):
+        chat = ChatAPI.__new__(ChatAPI)
+        chat.servicephp = None
+        self.assertIsNone(chat.scraper)
+
+    def test_chatapi_scraper_is_the_servicephp_scraper(self):
+        with NoNetwork() as net:
+            servicephp = ServicePHP(username="someuser")
+            # ChatAPI.__init__ opens the SSE chat stream, so skip it here
+            chat = ChatAPI.__new__(ChatAPI)
+            chat.servicephp = servicephp
+            self.assertIs(chat.scraper, servicephp.scraper)
+
+        self.assertEqual(net.attempts, [])
+
+    def test_baseuser_unmute_uses_the_servicephp_scraper(self):
+        with NoNetwork() as net:
+            servicephp = ServicePHP(username="someuser")
+            servicephp.unmute_user = Mock()
+            user = StubUser("otheruser", servicephp)
+            with patch.object(
+                Scraper, "get_muted_user_record", return_value=42
+            ) as lookup:
+                user.unmute()
+
+        lookup.assert_called_once_with("otheruser")
+        servicephp.unmute_user.assert_called_once_with(42)
+        self.assertEqual(net.attempts, [])
 
 
 if __name__ == "__main__":

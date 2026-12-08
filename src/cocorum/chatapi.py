@@ -662,10 +662,6 @@ class ChatAPI():
         self.servicephp: ServicePHP = servicephp
         """The ServicePHP wrapper for two-way chat interaction"""
 
-        self.scraper: Optional[scraping.Scraper] = scraping.Scraper(
-            self.servicephp) if self.servicephp else None
-        """An HTML scraper for getting data like mute records"""
-
         self.last_send_time: float = 0
         """The last time we sent a message"""
 
@@ -766,6 +762,13 @@ class ChatAPI():
         if not self.servicephp:
             return None
         return self.servicephp.session
+
+    @property
+    def scraper(self) -> Optional[scraping.Scraper]:
+        """An HTML scraper for getting data like mute records, if we have a ServicePHP"""
+        if not self.servicephp:
+            return None
+        return self.servicephp.scraper
 
     @property
     def logged_in(self) -> bool:
