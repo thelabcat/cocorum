@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from typing import Any, Optional, SupportsInt, TYPE_CHECKING
 import requests
+from . import scraping
 from . import static
 from . import utils
 if TYPE_CHECKING:
@@ -224,7 +225,7 @@ class BaseUser:
         """The numeric ID of the user in base 36"""
         return utils.base_10_to_36(self.user_id)
 
-    def mute(self, duration: int = None, total: bool = False):
+    def mute(self, duration: int = None, total: bool = False, is_channel: bool = False, video: Optional[SupportsInt] = None):
         """Mute this user.
 
     Args:
@@ -232,13 +233,26 @@ class BaseUser:
             Defaults to infinite.
         total (bool): Wether or not they are muted across all videos.
             Defaults to False, just this video.
+        is_channel (bool): Is this a channel name rather than a username?
+            Defaults to False.
+        video (SupportsInt): The video to mute the user on.
+            Defaults to None.
             """
 
-        self.servicephp.mute(self, self.username, duration, total)
+        self.servicephp.mute_user(
+            username=self.username,
+            is_channel=is_channel,
+            video=video,
+            duration=duration,
+            total=total,
+        )
 
     def unmute(self):
         """Unmute this user."""
-        self.servicephp.unmute(self.username)
+        scraper = scraping.Scraper(self.servicephp)
+        record_id = scraper.get_muted_user_record(self.username)
+        assert record_id, "User was not in muted records"
+        self.servicephp.unmute_user(record_id)
 
 
 class BasePlaylist:

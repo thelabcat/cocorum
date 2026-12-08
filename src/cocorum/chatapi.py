@@ -507,7 +507,7 @@ class Message(ChatAPIObj):
 
     def delete(self) -> bool:
         """Delete this message from the chat"""
-        return self.chat.delete(self)
+        return self.chat.delete_message(self)
 
     def pin(self):
         """Pin this message"""
