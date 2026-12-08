@@ -406,9 +406,19 @@ class ServicePHP:
         # Stored ID of the logged in user
         self.__user_id = None
 
+        self._scraper = None
+        """Our Scraper, created the first time .scraper is accessed"""
+
     def __repr__(self) -> str:
         """String to represent this object"""
         return f"{type(self).__name__}(username={self.username}, <{'not ' * bool(self.session_token)}logged in>)"
+
+    @property
+    def scraper(self) -> scraping.Scraper:
+        """An HTML scraper that shares this ServicePHP session"""
+        if self._scraper is None:
+            self._scraper = scraping.Scraper(self)
+        return self._scraper
 
     @property
     def session_token(self) -> str:
@@ -691,7 +701,13 @@ class ServicePHP:
                 Defaults to None, mute permanently.
             total (bool): Is this a mute across all videos?
                 Defaults to False, requires video if False.
+
+        Raises:
+            ValueError: total is False and no video was given.
         """
+
+        if not total and video is None:
+            raise ValueError("A video is required to mute on a single video")
 
         self.sphp_request(
             "moderation.mute",

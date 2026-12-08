@@ -224,7 +224,7 @@ class BaseUser:
         """The numeric ID of the user in base 36"""
         return utils.base_10_to_36(self.user_id)
 
-    def mute(self, duration: int = None, total: bool = False):
+    def mute(self, duration: int = None, total: bool = False, video: Optional[SupportsInt] = None):
         """Mute this user.
 
     Args:
@@ -232,13 +232,23 @@ class BaseUser:
             Defaults to infinite.
         total (bool): Wether or not they are muted across all videos.
             Defaults to False, just this video.
+        video (SupportsInt): The video to mute the user on.
+            Defaults to None.
             """
 
-        self.servicephp.mute(self, self.username, duration, total)
+        self.servicephp.mute_user(
+            username=self.username,
+            is_channel=False,
+            video=video,
+            duration=duration,
+            total=total,
+        )
 
     def unmute(self):
         """Unmute this user."""
-        self.servicephp.unmute(self.username)
+        record_id = self.servicephp.scraper.get_muted_user_record(self.username)
+        assert record_id, "User was not in muted records"
+        self.servicephp.unmute_user(record_id)
 
 
 class BasePlaylist:
